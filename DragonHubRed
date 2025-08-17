@@ -1,0 +1,90 @@
+-- DragonV2 Mini with Draggable Logo Toggle & Background
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "DragonV2"
+
+-- Logo Button (Draggable)
+local LogoBtn = Instance.new("ImageButton", ScreenGui)
+LogoBtn.Size = UDim2.new(0, 80, 0, 80)
+LogoBtn.Position = UDim2.new(0, 20, 0, 200)
+LogoBtn.BackgroundTransparency = 1
+LogoBtn.Image = "rbxassetid://111040393"  -- dùng decal "Death Dragon Of Flames!"
+LogoBtn.Draggable = true
+LogoBtn.Active = true
+
+-- Menu Frame (logo làm nền mờ)
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 300, 0, 360)
+Frame.Position = UDim2.new(0.3, 0, 0.2, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+Frame.BackgroundTransparency = 0.2
+Frame.Visible = false
+Frame.Active = true
+Frame.Draggable = true
+
+-- Logo background inside frame
+local BgLogo = Instance.new("ImageLabel", Frame)
+BgLogo.Size = UDim2.new(1, 0, 1, 0)
+BgLogo.Position = UDim2.new(0, 0, 0, 0)
+BgLogo.BackgroundTransparency = 1
+BgLogo.Image = "rbxassetid://111040393"
+BgLogo.ImageTransparency = 0.85
+BgLogo.ZIndex = -1
+
+-- Toggle menu with logo click
+LogoBtn.MouseButton1Click:Connect(function()
+    Frame.Visible = not Frame.Visible
+end)
+
+-- UI Library (Lightweight)
+local Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/xHeptc/Kavo-UI-Library/main/source.lua"))()
+local Window = Library.CreateLib("DragonV2 Mini", "DarkTheme", {Parent = Frame})
+
+-- Tab: All
+local TabAll = Window:NewTab("All")
+local All = TabAll:NewSection("Chức năng")
+
+All:NewSlider("Speed", "Chỉnh tốc độ", 500, 16, function(s)
+    local humanoid = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then humanoid.WalkSpeed = s end
+end)
+
+All:NewSlider("Jump", "Chỉnh nhảy", 500, 50, function(s)
+    local humanoid = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then humanoid.JumpPower = s end
+end)
+
+All:NewToggle("Infinite Jump", "Nhảy vô hạn", function(state)
+    local UIS = game:GetService("UserInputService")
+    if state then
+        _G.InfJump = UIS.JumpRequest:Connect(function()
+            local hum = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+            if hum then hum:ChangeState("Jumping") end
+        end)
+    else
+        if _G.InfJump then _G.InfJump:Disconnect() end
+    end
+end)
+
+All:NewToggle("NoClip", "Đi xuyên tường", function(state)
+    _G.NC = state
+    game:GetService("RunService").Stepped:Connect(function()
+        if _G.NC then
+            for _, part in pairs(game.Players.LocalPlayer.Character:GetDescendants()) do
+                if part:IsA("BasePart") then part.CanCollide = false end
+            end
+        end
+    end)
+end)
+
+All:NewButton("Teleport Spawn", "Về spawn", function()
+    game.Players.LocalPlayer.Character:MoveTo(Vector3.new(0, 10, 0))
+end)
+
+All:NewToggle("Auto Chop (Click)", "Spam click để chặt cây", function(state)
+    _G.AutoChop = state
+    local vu = game:GetService("VirtualUser")
+    while _G.AutoChop do
+        task.wait(0.1)
+        pcall(function() vu:ClickButton1(Vector2.new(500, 500)) end)
+    end
+end)
